@@ -1,16 +1,81 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { assets } from "../assets/assets";
-
+import { signOut } from "firebase/auth";
+import { auth } from "../../utils/firebase";
+import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { onAuthStateChanged } from "firebase/auth";
+import { addUser, removeUser } from "../../utils/userSlice";
+import { LOGO, User_Icon } from "../../utils/constants";
+import { addMovieResults, toggleSearchView } from "../../utils/searchSlice";
 
 const Header = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const user = useSelector((store) => store.user);
+  const showSearch = useSelector((store) => store.search.showSearch);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const { uid, email, displayName } = user;
+        dispatch(addUser({ uid, email, displayName }));
+        navigate("/browse");
+      } else {
+        dispatch(removeUser());
+        navigate("/");
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleSignOut = () => {
+    signOut(auth).catch((error) => {});
+  };
+
+  const handleSearch = () => {
+    if (showSearch) {
+      navigate("/browse");
+      dispatch(addMovieResults(null));
+    }
+    dispatch(toggleSearchView());
+  };
+
   return (
-    <div className="absolute px-8 py-2 bg-gradient-to-b from-black z-10">
+    <header className="fixed top-0 left-0 z-50 w-screen bg-gradient-to-b from-black px-4 sm:px-8 py-2 flex justify-between items-center">
+      {/* Logo */}
       <img
-      className="w-60 px-8 py-6 ml-60 rounded-md "
-        src="https://help.nflxext.com/helpcenter/OneTrust/oneTrust_production_2025-12-03/consent/87b6a5c0-0104-4e96-a291-092c11350111/019ae4b5-d8fb-7693-90ba-7a61d24a8837/logos/dd6b162f-1a32-456a-9cfe-897231c7763c/4345ea78-053c-46d2-b11e-09adaef973dc/Netflix_Logo_PMS.png"
+        className="w-32 sm:w-48 md:w-60 rounded-xl cursor-pointer"
+        src={LOGO}
         alt="logo"
+        onClick={() => navigate("/browse")}
       />
-    </div>
+
+      {/* User Controls */}
+      {user && (
+        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 md:gap-6">
+          <button
+            className="py-2 px-4 sm:px-6 bg-white text-black rounded-lg font-semibold hover:opacity-80 transition w-full cursor-pointer sm:w-auto"
+            onClick={handleSearch}
+          >
+            {showSearch ? "Home" : "🔎 Search"}
+          </button>
+
+          <img
+            className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full object-cover"
+            src={User_Icon}
+            alt="userIcon"
+          />
+
+          <button
+            onClick={handleSignOut}
+            className="text-white font-semibold text-sm sm:text-base md:text-lg hover:underline cursor-pointer w-full sm:w-auto text-center"
+          >
+            Sign Out
+          </button>
+        </div>
+      )}
+    </header>
   );
 };
 
