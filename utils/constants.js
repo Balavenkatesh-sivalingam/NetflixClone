@@ -11,6 +11,6 @@ export const API_OPTIONS = {
   method: 'GET',
   headers: {
     accept: 'application/json',
-    Authorization: 'Bearer' + import.meta.env.VITE_TMDB_API_KEY
+    Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI2ODI2ZDgyMDBjNTViYzQzZjBlYTliMGRhZTkxODI1OCIsIm5iZiI6MTc2NjU1MjUzNS45MTYsInN1YiI6IjY5NGI3M2Q3ZmRhOThkYjFhZmIxZDhmMiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.P33nDZdzBKKn_KY7DUPFzAs0KGQO77FUmEJ_WzMpqbM'
   }
 };
